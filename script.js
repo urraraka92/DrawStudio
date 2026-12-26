@@ -4,6 +4,8 @@ const ctx = canvas.getContext("2d");
 
 const $ = id => document.getElementById(id);
 
+// ÉTAT DE L'APPLICATION
+
 let currentTool = "brush";
 let currentColor = "#171717";
 let brushSize = 8;
@@ -20,27 +22,18 @@ let zoom = 100;
 let history = [];
 let historyIndex = -1;
 
-const toolNames = {
-  brush: "Pinceau",
-  pencil: "Crayon",
-  eraser: "Gomme",
-  line: "Ligne",
-  rect: "Rectangle",
-  circle: "Cercle",
-  fill: "Remplir",
-  eyedropper: "Pipette"
+const toolInfo = {
+  brush: { name: "Pinceau", icon: "✎" },
+  pencil: { name: "Crayon", icon: "✏" },
+  eraser: { name: "Gomme", icon: "▰" },
+  line: { name: "Ligne", icon: "／" },
+  rect: { name: "Rectangle", icon: "▱" },
+  circle: { name: "Cercle", icon: "○" },
+  fill: { name: "Remplir", icon: "▧" },
+  eyedropper: { name: "Pipette", icon: "⌖" }
 };
 
-// INITIALISATION
-
-function initializeCanvas() {
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  saveHistory();
-  updateColor();
-}
-
-initializeCanvas();
+// NOTIFICATIONS
 
 function showToast(message) {
   const toast = $("toast");
@@ -48,10 +41,25 @@ function showToast(message) {
   toast.classList.add("show");
 
   clearTimeout(showToast.timeout);
+
   showToast.timeout = setTimeout(() => {
     toast.classList.remove("show");
-  }, 2200);
+  }, 2300);
 }
+
+// INITIALISATION
+
+function initializeCanvas() {
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  saveHistory();
+  updateColor();
+
+  showToast("Bienvenue dans DrawStudio Pro !");
+}
+
+initializeCanvas();
 
 // HISTORIQUE
 
@@ -60,7 +68,9 @@ function saveHistory() {
     history = history.slice(0, historyIndex + 1);
   }
 
-  history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  history.push(
+    ctx.getImageData(0, 0, canvas.width, canvas.height)
+  );
 
   if (history.length > 40) {
     history.shift();
@@ -70,34 +80,55 @@ function saveHistory() {
 }
 
 function undo() {
-  if (historyIndex <= 0) return;
+  if (historyIndex <= 0) {
+    showToast("Aucune action à annuler");
+    return;
+  }
 
   historyIndex--;
-  ctx.putImageData(history[historyIndex], 0, 0);
+
+  ctx.putImageData(
+    history[historyIndex],
+    0,
+    0
+  );
 }
 
 function redo() {
-  if (historyIndex >= history.length - 1) return;
+  if (historyIndex >= history.length - 1) {
+    showToast("Aucune action à rétablir");
+    return;
+  }
 
   historyIndex++;
-  ctx.putImageData(history[historyIndex], 0, 0);
+
+  ctx.putImageData(
+    history[historyIndex],
+    0,
+    0
+  );
 }
 
 $("undoBtn").addEventListener("click", undo);
 $("redoBtn").addEventListener("click", redo);
 
-// OUTILS
+// SÉLECTION DES OUTILS
 
-document.querySelectorAll(".tool").forEach(button => {
+document.querySelectorAll(".tool-button").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".tool").forEach(item => {
+    document.querySelectorAll(".tool-button").forEach(item => {
       item.classList.remove("active");
     });
 
     button.classList.add("active");
 
     currentTool = button.dataset.tool;
-    $("currentTool").textContent = toolNames[currentTool];
+
+    $("currentTool").textContent =
+      toolInfo[currentTool].name;
+
+    $("activeToolIcon").textContent =
+      toolInfo[currentTool].icon;
 
     canvas.style.cursor =
       currentTool === "eyedropper" ? "copy" :
@@ -126,12 +157,14 @@ document.querySelectorAll("#palette button").forEach(button => {
   });
 });
 
-// ÉPAISSEUR ET OPACITÉ
+// TAILLE
 
 $("brushSize").addEventListener("input", event => {
   brushSize = Number(event.target.value);
   $("sizeValue").textContent = brushSize + " px";
 });
+
+// OPACITÉ
 
 $("opacity").addEventListener("input", event => {
   opacity = Number(event.target.value) / 100;
@@ -144,6 +177,8 @@ $("brushStyle").addEventListener("change", () => {
   showToast("Style du pinceau modifié");
 });
 
+// FORMES
+
 document.querySelectorAll(".shape-option").forEach(button => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".shape-option").forEach(item => {
@@ -155,33 +190,44 @@ document.querySelectorAll(".shape-option").forEach(button => {
   });
 });
 
-// COORDONNÉES DU CANVAS
+// COORDONNÉES
 
 function getPosition(event) {
   const rect = canvas.getBoundingClientRect();
 
   return {
-    x: (event.clientX - rect.left) * canvas.width / rect.width,
-    y: (event.clientY - rect.top) * canvas.height / rect.height
+    x: (event.clientX - rect.left) *
+      canvas.width / rect.width,
+
+    y: (event.clientY - rect.top) *
+      canvas.height / rect.height
   };
 }
 
-// CONFIGURATION DU DESSIN
+// CONFIGURATION DU PINCEAU
 
 function configureBrush() {
   ctx.globalAlpha = opacity;
-  ctx.lineWidth = currentTool === "pencil"
-    ? Math.max(1, brushSize * 0.45)
-    : brushSize;
+
+  ctx.lineWidth =
+    currentTool === "pencil"
+      ? Math.max(1, brushSize * 0.45)
+      : brushSize;
 
   ctx.lineCap =
-    $("brushStyle").value === "round" ? "round" : "square";
+    $("brushStyle").value === "round"
+      ? "round"
+      : "square";
 
   ctx.lineJoin = "round";
+
   ctx.strokeStyle = currentColor;
   ctx.fillStyle = currentColor;
+
   ctx.globalCompositeOperation =
-    currentTool === "eraser" ? "destination-out" : "source-over";
+    currentTool === "eraser"
+      ? "destination-out"
+      : "source-over";
 }
 
 // DÉBUT DU DESSIN
@@ -189,21 +235,37 @@ function configureBrush() {
 canvas.addEventListener("pointerdown", event => {
   event.preventDefault();
 
+  if (event.button !== 0 && event.pointerType === "mouse") {
+    return;
+  }
+
   const pos = getPosition(event);
 
   startX = pos.x;
   startY = pos.y;
+
   previousX = pos.x;
   previousY = pos.y;
+
+  // REMPLISSAGE DU CANVAS
 
   if (currentTool === "fill") {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = currentColor;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillRect(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
     saveHistory();
     return;
   }
+
+  // PIPETTE
 
   if (currentTool === "eyedropper") {
     const pixel = ctx.getImageData(
@@ -216,7 +278,9 @@ canvas.addEventListener("pointerdown", event => {
     if (pixel[3] > 0) {
       currentColor = "#" +
         [pixel[0], pixel[1], pixel[2]]
-          .map(value => value.toString(16).padStart(2, "0"))
+          .map(value =>
+            value.toString(16).padStart(2, "0")
+          )
           .join("");
 
       updateColor();
@@ -226,21 +290,35 @@ canvas.addEventListener("pointerdown", event => {
   }
 
   isDrawing = true;
+
   canvas.setPointerCapture(event.pointerId);
 
   configureBrush();
 
-  if (["line", "rect", "circle"].includes(currentTool)) {
-    snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-    ctx.lineTo(pos.x + 0.01, pos.y + 0.01);
-    ctx.stroke();
+  // SAUVEGARDE POUR LES FORMES
+
+  if (
+    ["line", "rect", "circle"].includes(currentTool)
+  ) {
+    snapshot = ctx.getImageData(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    return;
   }
+
+  // POINT DE DÉPART
+
+  ctx.beginPath();
+  ctx.moveTo(pos.x, pos.y);
+  ctx.lineTo(pos.x + 0.01, pos.y + 0.01);
+  ctx.stroke();
 });
 
-// DESSIN EN COURS
+// DESSIN EN TEMPS RÉEL
 
 canvas.addEventListener("pointermove", event => {
   if (!isDrawing) return;
@@ -249,10 +327,16 @@ canvas.addEventListener("pointermove", event => {
 
   configureBrush();
 
-  if (["line", "rect", "circle"].includes(currentTool)) {
+  // FORMES
+
+  if (
+    ["line", "rect", "circle"].includes(currentTool)
+  ) {
     drawShapePreview(pos.x, pos.y);
     return;
   }
+
+  // CRAYON ET PINCEAU
 
   ctx.beginPath();
   ctx.moveTo(previousX, previousY);
@@ -277,7 +361,7 @@ canvas.addEventListener("pointermove", event => {
   previousY = pos.y;
 });
 
-// FORMES
+// DESSIN DES FORMES
 
 function drawShapePreview(x, y) {
   if (snapshot) {
@@ -298,7 +382,12 @@ function drawShapePreview(x, y) {
     const width = x - startX;
     const height = y - startY;
 
-    ctx.rect(startX, startY, width, height);
+    ctx.rect(
+      startX,
+      startY,
+      width,
+      height
+    );
 
     if (shapeMode === "fill") {
       ctx.fill();
@@ -308,11 +397,18 @@ function drawShapePreview(x, y) {
   }
 
   if (currentTool === "circle") {
-    const radius = Math.sqrt(
-      (x - startX) ** 2 + (y - startY) ** 2
+    const radius = Math.hypot(
+      x - startX,
+      y - startY
     );
 
-    ctx.arc(startX, startY, radius, 0, Math.PI * 2);
+    ctx.arc(
+      startX,
+      startY,
+      radius,
+      0,
+      Math.PI * 2
+    );
 
     if (shapeMode === "fill") {
       ctx.fill();
@@ -333,6 +429,7 @@ function stopDrawing() {
   ctx.globalCompositeOperation = "source-over";
 
   snapshot = null;
+
   saveHistory();
 }
 
@@ -340,19 +437,29 @@ canvas.addEventListener("pointerup", stopDrawing);
 canvas.addEventListener("pointercancel", stopDrawing);
 canvas.addEventListener("lostpointercapture", stopDrawing);
 
-// EFFACER TOUT
+// EFFACER LE DESSIN
 
 $("clearBtn").addEventListener("click", () => {
-  if (!confirm("Veux-tu vraiment effacer tout ton dessin ?")) {
-    return;
-  }
+  const confirmed = confirm(
+    "Veux-tu vraiment effacer tout ton dessin ?"
+  );
+
+  if (!confirmed) return;
 
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
+
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillRect(
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
 
   saveHistory();
+
   showToast("Canvas nettoyé !");
 });
 
@@ -361,11 +468,20 @@ $("clearBtn").addEventListener("click", () => {
 $("bgBtn").addEventListener("click", () => {
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "destination-over";
+
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillRect(
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
   ctx.globalCompositeOperation = "source-over";
 
   saveHistory();
+
   showToast("Fond blanc ajouté !");
 });
 
@@ -374,15 +490,19 @@ $("bgBtn").addEventListener("click", () => {
 function exportDrawing() {
   const link = document.createElement("a");
 
-  const projectName = $("projectName").value
-    .trim()
-    .replace(/[^a-z0-9-_]/gi, "_") || "mon_dessin";
+  const projectName =
+    $("projectName").value
+      .trim()
+      .replace(/[^a-z0-9_-]/gi, "_") ||
+    "mon_dessin";
 
   link.download = projectName + ".png";
+
   link.href = canvas.toDataURL("image/png");
+
   link.click();
 
-  showToast("Ton dessin a été exporté !");
+  showToast("Exportation terminée !");
 }
 
 $("exportBtn").addEventListener("click", exportDrawing);
@@ -392,8 +512,12 @@ $("exportBtn").addEventListener("click", exportDrawing);
 function updateZoom() {
   $("zoomValue").textContent = zoom + "%";
 
-  const card = document.querySelector(".canvas-card");
-  card.style.transform = `scale(${zoom / 100})`;
+  const container = document.querySelector(
+    ".canvas-container"
+  );
+
+  container.style.transform =
+    `scale(${zoom / 100})`;
 }
 
 $("zoomIn").addEventListener("click", () => {
@@ -409,36 +533,35 @@ $("zoomOut").addEventListener("click", () => {
 // RACCOURCIS CLAVIER
 
 document.addEventListener("keydown", event => {
-  const isTyping =
-    event.target.tagName === "INPUT" ||
-    event.target.tagName === "TEXTAREA" ||
-    event.target.tagName === "SELECT";
+  const target = event.target;
 
-  if (isTyping) return;
+  const typing =
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.tagName === "SELECT" ||
+    target.isContentEditable;
 
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+  if (typing) return;
+
+  const modifier = event.ctrlKey || event.metaKey;
+
+  if (modifier && event.key.toLowerCase() === "z") {
     event.preventDefault();
     undo();
   }
 
-  if (
-    (event.ctrlKey || event.metaKey) &&
-    event.key.toLowerCase() === "y"
-  ) {
+  if (modifier && event.key.toLowerCase() === "y") {
     event.preventDefault();
     redo();
   }
 
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+  if (modifier && event.key.toLowerCase() === "s") {
     event.preventDefault();
     exportDrawing();
   }
-
-  if (event.key === "Escape") {
-    stopDrawing();
-  }
 });
 
-// FIN
+// INITIALISATION FINALE
 
-showToast("Bienvenue dans DrawStudio !");
+updateZoom();
+updateColor();
