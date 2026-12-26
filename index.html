@@ -4,208 +4,258 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DrawStudio — Creative Space</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#111116">
+  <title>DrawStudio Pro — Creative Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="app">
+<div class="app-shell">
 
+  <!-- HEADER -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">D</div>
-      <span>draw<span class="brand-light">studio</span></span>
-      <span class="version">STUDIO</span>
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M7 23L21 5L27 10L13 28L7 23Z" fill="white"/>
+          <path d="M7 23L5 29L13 28" fill="#D9CEFF"/>
+          <path d="M18 9L24 14" stroke="#8464E9" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="brand-name">
+        <span>drawstudio</span><span class="pro-label">PRO</span>
+      </div>
     </div>
 
-    <div class="project-name">
-      <span class="status-dot"></span>
-      <input id="projectName" value="Mon chef-d'œuvre" aria-label="Nom du dessin">
+    <div class="project-center">
+      <span class="save-indicator"></span>
+      <input id="projectName" value="Untitled artwork" aria-label="Nom du projet">
+      <span class="project-chevron">⌄</span>
     </div>
 
-    <div class="top-actions">
-      <button class="top-btn" id="undoBtn" title="Annuler">↶</button>
-      <button class="top-btn" id="redoBtn" title="Rétablir">↷</button>
-      <button class="export-btn" id="exportBtn">
+    <div class="header-actions">
+      <button class="icon-button" id="undoBtn" title="Annuler (Ctrl+Z)">↶</button>
+      <button class="icon-button" id="redoBtn" title="Rétablir (Ctrl+Y)">↷</button>
+      <span class="header-divider"></span>
+      <button class="export-button" id="exportBtn">
         <span>↓</span> Exporter
       </button>
     </div>
   </header>
 
+  <!-- MAIN -->
   <main class="workspace">
 
-    <aside class="left-panel">
-      <div class="panel-heading">OUTILS</div>
+    <!-- LEFT TOOLBAR -->
+    <aside class="left-sidebar">
+      <div class="sidebar-caption">CRÉATION</div>
 
-      <div class="tool-list">
-        <button class="tool active" data-tool="brush" title="Pinceau">
-          <span>✎</span><small>Pinceau</small>
+      <div class="tools-grid">
+        <button class="tool-button active" data-tool="brush" title="Pinceau">
+          <span class="tool-icon">✎</span>
+          <span>Pinceau</span>
         </button>
-        <button class="tool" data-tool="pencil" title="Crayon">
-          <span>✏</span><small>Crayon</small>
+        <button class="tool-button" data-tool="pencil" title="Crayon">
+          <span class="tool-icon">✏</span>
+          <span>Crayon</span>
         </button>
-        <button class="tool" data-tool="eraser" title="Gomme">
-          <span>◩</span><small>Gomme</small>
+        <button class="tool-button" data-tool="eraser" title="Gomme">
+          <span class="tool-icon">▰</span>
+          <span>Gomme</span>
         </button>
-        <button class="tool" data-tool="line" title="Ligne">
-          <span>／</span><small>Ligne</small>
+        <button class="tool-button" data-tool="line" title="Ligne">
+          <span class="tool-icon">／</span>
+          <span>Ligne</span>
         </button>
-        <button class="tool" data-tool="rect" title="Rectangle">
-          <span>▱</span><small>Rectangle</small>
+        <button class="tool-button" data-tool="rect" title="Rectangle">
+          <span class="tool-icon">▱</span>
+          <span>Rectangle</span>
         </button>
-        <button class="tool" data-tool="circle" title="Cercle">
-          <span>◯</span><small>Cercle</small>
+        <button class="tool-button" data-tool="circle" title="Cercle">
+          <span class="tool-icon">○</span>
+          <span>Cercle</span>
         </button>
-        <button class="tool" data-tool="fill" title="Fond">
-          <span>▧</span><small>Remplir</small>
+        <button class="tool-button" data-tool="fill" title="Remplir">
+          <span class="tool-icon">▧</span>
+          <span>Remplir</span>
         </button>
-        <button class="tool" data-tool="eyedropper" title="Pipette">
-          <span>⌖</span><small>Pipette</small>
+        <button class="tool-button" data-tool="eyedropper" title="Pipette">
+          <span class="tool-icon">⌖</span>
+          <span>Pipette</span>
         </button>
       </div>
 
-      <div class="panel-separator"></div>
+      <div class="sidebar-separator"></div>
+      <div class="sidebar-caption">ACTIONS</div>
 
-      <div class="panel-heading">ACTIONS</div>
-      <button class="action-tool" id="clearBtn">
-        <span>⌫</span> Effacer tout
+      <button class="side-action" id="clearBtn">
+        <span>⌫</span> Effacer le dessin
       </button>
-      <button class="action-tool" id="bgBtn">
+
+      <button class="side-action" id="bgBtn">
         <span>◐</span> Fond blanc
       </button>
+
+      <div class="sidebar-bottom">
+        <div class="help-icon">?</div>
+        <span>Aide & raccourcis</span>
+      </div>
     </aside>
 
+    <!-- CENTER EDITOR -->
     <section class="editor">
 
-      <div class="editor-toolbar">
-        <div class="toolbar-group">
-          <span class="toolbar-label">OUTIL ACTUEL</span>
-          <strong id="currentTool">Pinceau</strong>
-        </div>
-
-        <div class="toolbar-group size-control">
-          <span class="toolbar-label">ÉPAISSEUR</span>
-          <input type="range" id="brushSize" min="1" max="60" value="8">
-          <span id="sizeValue">8 px</span>
-        </div>
-
-        <div class="toolbar-group">
-          <span class="toolbar-label">OPACITÉ</span>
-          <input type="range" id="opacity" min="10" max="100" value="100">
-          <span id="opacityValue">100%</span>
-        </div>
-      </div>
-
-      <div class="canvas-area" id="canvasArea">
-        <div class="canvas-card">
-          <canvas id="drawingCanvas" width="1200" height="760"></canvas>
-        </div>
-        <div class="canvas-caption">
-          <span><span class="live-dot"></span> Espace de création</span>
-          <span id="canvasDimensions">1200 × 760 px</span>
-        </div>
-      </div>
-
-      <div class="bottom-toolbar">
-        <div class="bottom-left">
-          <span class="keyboard-hint">CTRL + Z <span>Annuler</span></span>
-          <span class="keyboard-hint">CTRL + S <span>Exporter</span></span>
-        </div>
-        <div class="zoom-controls">
-          <button id="zoomOut">−</button>
-          <span id="zoomValue">100%</span>
-          <button id="zoomIn">+</button>
-        </div>
-      </div>
-
-    </section>
-
-    <aside class="right-panel">
-
-      <div class="right-section">
-        <div class="section-title">
-          <h3>Couleurs</h3>
-          <span class="section-icon">✦</span>
-        </div>
-
-        <div class="selected-color">
-          <div class="color-preview" id="colorPreview"></div>
+      <div class="editor-header">
+        <div class="active-tool-info">
+          <div class="active-tool-icon" id="activeToolIcon">✎</div>
           <div>
-            <strong>Couleur active</strong>
-            <small id="hexValue">#171717</small>
+            <span class="micro-label">OUTIL SÉLECTIONNÉ</span>
+            <strong id="currentTool">Pinceau</strong>
           </div>
         </div>
 
-        <label class="color-picker-label">
-          Personnaliser
-          <input type="color" id="colorPicker" value="#171717">
-        </label>
-
-        <div class="palette" id="palette">
-          <button style="--c:#171717" data-color="#171717"></button>
-          <button style="--c:#FFFFFF" data-color="#FFFFFF"></button>
-          <button style="--c:#EF4444" data-color="#EF4444"></button>
-          <button style="--c:#F97316" data-color="#F97316"></button>
-          <button style="--c:#FACC15" data-color="#FACC15"></button>
-          <button style="--c:#22C55E" data-color="#22C55E"></button>
-          <button style="--c:#14B8A6" data-color="#14B8A6"></button>
-          <button style="--c:#3B82F6" data-color="#3B82F6"></button>
-          <button style="--c:#8B5CF6" data-color="#8B5CF6"></button>
-          <button style="--c:#EC4899" data-color="#EC4899"></button>
-          <button style="--c:#A16207" data-color="#A16207"></button>
-          <button style="--c:#9CA3AF" data-color="#9CA3AF"></button>
+        <div class="editor-settings">
+          <div class="setting-control">
+            <label for="brushSize">TAILLE</label>
+            <input id="brushSize" type="range" min="1" max="80" value="8">
+            <span id="sizeValue">8 px</span>
+          </div>
+          <div class="setting-control">
+            <label for="opacity">OPACITÉ</label>
+            <input id="opacity" type="range" min="5" max="100" value="100">
+            <span id="opacityValue">100%</span>
+          </div>
         </div>
       </div>
 
-      <div class="right-divider"></div>
+      <div class="canvas-workspace" id="canvasArea">
+        <div class="canvas-container">
+          <canvas id="drawingCanvas" width="1200" height="760"></canvas>
+        </div>
+        <div class="canvas-info">
+          <div class="canvas-status">
+            <span class="status-pulse"></span>
+            Espace de création
+          </div>
+          <span>1200 × 760 PX</span>
+        </div>
+      </div>
 
-      <div class="right-section">
-        <div class="section-title">
-          <h3>Paramètres</h3>
-          <span class="section-icon">⚙</span>
+      <footer class="editor-footer">
+        <div class="footer-shortcuts">
+          <span><kbd>CTRL</kbd> + <kbd>Z</kbd> <small>Annuler</small></span>
+          <span><kbd>CTRL</kbd> + <kbd>S</kbd> <small>Exporter</small></span>
         </div>
 
-        <label class="setting-label">Style du pinceau</label>
+        <div class="zoom-control">
+          <button id="zoomOut" aria-label="Dézoomer">−</button>
+          <span id="zoomValue">100%</span>
+          <button id="zoomIn" aria-label="Zoomer">+</button>
+        </div>
+      </footer>
+
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-sidebar">
+
+      <div class="panel-section">
+        <div class="panel-heading">
+          <div>
+            <span class="micro-label">PERSONNALISATION</span>
+            <h2>Couleurs</h2>
+          </div>
+          <span class="heading-symbol">✦</span>
+        </div>
+
+        <div class="current-color-card">
+          <div class="current-color-preview" id="colorPreview"></div>
+          <div class="current-color-info">
+            <span>Couleur active</span>
+            <strong id="hexValue">#171717</strong>
+          </div>
+          <span class="color-check">✓</span>
+        </div>
+
+        <label class="picker-label">
+          Choisir une couleur
+          <input type="color" id="colorPicker" value="#171717">
+        </label>
+
+        <div class="palette-title">
+          <span>Palette classique</span>
+          <span>12 couleurs</span>
+        </div>
+
+        <div class="palette" id="palette">
+          <button style="--swatch:#171717" data-color="#171717"></button>
+          <button style="--swatch:#FFFFFF" data-color="#FFFFFF"></button>
+          <button style="--swatch:#EF4444" data-color="#EF4444"></button>
+          <button style="--swatch:#F97316" data-color="#F97316"></button>
+          <button style="--swatch:#FACC15" data-color="#FACC15"></button>
+          <button style="--swatch:#22C55E" data-color="#22C55E"></button>
+          <button style="--swatch:#14B8A6" data-color="#14B8A6"></button>
+          <button style="--swatch:#3B82F6" data-color="#3B82F6"></button>
+          <button style="--swatch:#6366F1" data-color="#6366F1"></button>
+          <button style="--swatch:#A855F7" data-color="#A855F7"></button>
+          <button style="--swatch:#EC4899" data-color="#EC4899"></button>
+          <button style="--swatch:#9CA3AF" data-color="#9CA3AF"></button>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="panel-section">
+        <div class="panel-heading">
+          <div>
+            <span class="micro-label">CONFIGURATION</span>
+            <h2>Paramètres</h2>
+          </div>
+          <span class="heading-symbol">⚙</span>
+        </div>
+
+        <label class="field-label" for="brushStyle">Style du pinceau</label>
         <select id="brushStyle">
           <option value="round">Rond et doux</option>
           <option value="square">Carré</option>
         </select>
 
-        <label class="setting-label">Forme</label>
-        <div class="shape-options">
+        <label class="field-label">Style des formes</label>
+        <div class="segmented-control">
           <button class="shape-option active" data-shape="stroke">Contour</button>
           <button class="shape-option" data-shape="fill">Plein</button>
         </div>
       </div>
 
-      <div class="right-divider"></div>
+      <div class="panel-divider"></div>
 
-      <div class="right-section tips">
-        <div class="section-title">
-          <h3>Astuce créative</h3>
-          <span>💡</span>
+      <div class="tip-card">
+        <div class="tip-title">
+          <span>✦</span>
+          <strong>Creative tip</strong>
         </div>
-        <p>Exprime ta créativité ! Combine les couleurs, les formes et les pinceaux pour créer une œuvre unique.</p>
+        <p>La créativité n'a pas de limites. Expérimente, mélange les couleurs et crée quelque chose d'unique.</p>
       </div>
 
-      <div class="panel-footer">
-        <div class="footer-avatar">D</div>
-        <div>
-          <strong>DrawStudio</strong>
-          <small>Creative workspace</small>
+      <div class="profile-card">
+        <div class="profile-avatar">D</div>
+        <div class="profile-text">
+          <strong>DrawStudio Pro</strong>
+          <span>Creative workspace</span>
         </div>
-        <span class="footer-star">✦</span>
+        <span class="profile-star">✦</span>
       </div>
 
     </aside>
 
   </main>
+
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="script.js"></script>
 </body>
