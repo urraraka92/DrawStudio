@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111218">
-  <title>DrawStudio Pro — Studio de dessin</title>
+  <title>DrawStudio Pro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
   <div class="app-shell">
 
     <header class="topbar">
-      <a class="brand" href="#" aria-label="DrawStudio Pro">
+      <a class="brand" href="#">
         <div class="brand-icon">D<span>✦</span></div>
         <div class="brand-copy">
           <strong>DrawStudio <em>Pro</em></strong>
@@ -24,23 +24,20 @@
       </a>
 
       <div class="project-area">
-        <div class="project-status">
-          <span class="status-dot"></span>
-          <span>Projet local</span>
-        </div>
+        <span class="status-dot"></span>
         <input id="projectName" type="text" value="Mon chef-d’œuvre" aria-label="Nom du projet">
       </div>
 
       <div class="top-actions">
-        <button class="top-button" id="undoBtn" title="Annuler (Ctrl+Z)">↶ <span>Annuler</span></button>
-        <button class="top-button" id="redoBtn" title="Rétablir (Ctrl+Y)">↷ <span>Rétablir</span></button>
+        <button class="top-button" id="undoBtn" title="Annuler">↶ <span>Annuler</span></button>
+        <button class="top-button" id="redoBtn" title="Rétablir">↷ <span>Rétablir</span></button>
         <span class="top-divider"></span>
-        <button class="top-button" id="saveBtn">↓ <span>Exporter</span></button>
-        <button class="primary-button" id="exportBtn">Exporter PNG <span>↗</span></button>
+        <button class="primary-button" id="exportBtn">Exporter PNG ↗</button>
       </div>
     </header>
 
     <main class="workspace">
+
       <aside class="tool-rail">
         <div class="rail-heading">OUTILS</div>
 
@@ -87,11 +84,11 @@
           </div>
 
           <div class="canvas-actions">
-            <button id="gridBtn" class="mini-button active" title="Afficher la grille">▦</button>
+            <button id="gridBtn" class="mini-button active" title="Grille">▦</button>
             <button id="zoomOut" class="mini-button" title="Dézoomer">−</button>
             <span id="zoomValue">100%</span>
             <button id="zoomIn" class="mini-button" title="Zoomer">+</button>
-            <button id="resetZoom" class="mini-button" title="Réinitialiser le zoom">⤢</button>
+            <button id="resetZoom" class="mini-button" title="Réinitialiser">⤢</button>
           </div>
         </div>
 
@@ -123,7 +120,7 @@
           </div>
 
           <div class="color-main">
-            <input id="colorPicker" type="color" value="#9065ff" aria-label="Choisir une couleur">
+            <input id="colorPicker" type="color" value="#9065ff" aria-label="Couleur">
             <div class="color-details">
               <strong id="colorHex">#9065FF</strong>
               <small>Couleur principale</small>
@@ -144,34 +141,33 @@
 
         <section class="panel-section">
           <div class="section-title">
-            <h3>Pinceau</h3>
+            <h3>Taille du pinceau</h3>
             <span class="value-chip" id="sizeValue">12 px</span>
           </div>
 
           <input id="brushSize" class="range-input" type="range" min="1" max="100" value="12">
-
           <div class="range-labels"><span>Fin</span><span>Large</span></div>
 
           <div class="section-title opacity-title">
             <h3>Opacité</h3>
             <span class="value-chip" id="opacityValue">100 %</span>
           </div>
+
           <input id="brushOpacity" class="range-input" type="range" min="1" max="100" value="100">
         </section>
 
         <section class="panel-section">
-          <div class="section-title">
-            <h3>Fond de toile</h3>
-          </div>
+          <div class="section-title"><h3>Fond de toile</h3></div>
+
           <div class="background-options">
             <button class="background-option selected" data-background="white">
-              <span class="bg-white"></span> Blanc
+              <span class="bg-white"></span>Blanc
             </button>
             <button class="background-option" data-background="transparent">
-              <span class="bg-transparent"></span> Transparent
+              <span class="bg-transparent"></span>Transparent
             </button>
             <button class="background-option" data-background="dark">
-              <span class="bg-dark"></span> Sombre
+              <span class="bg-dark"></span>Sombre
             </button>
           </div>
         </section>
@@ -186,13 +182,14 @@
 
         <div class="panel-bottom">
           <button id="clearBtn" class="clear-button">⌫ <span>Effacer le calque</span></button>
-          <p>DrawStudio Pro <span>v2.0</span></p>
+          <p>DrawStudio Pro <span>v3.0</span></p>
         </div>
       </aside>
     </main>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
+
   <script src="script.js"></script>
 </body>
 </html>
