@@ -4,308 +4,195 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101016">
-  <title>DrawStudio Ultimate — Digital Art Studio</title>
-
+  <meta name="theme-color" content="#111218">
+  <title>DrawStudio Pro — Studio de dessin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-<div class="app">
+  <div class="app-shell">
 
-  <!-- TOP BAR -->
-  <header class="topbar">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="DrawStudio Pro">
+        <div class="brand-icon">D<span>✦</span></div>
+        <div class="brand-copy">
+          <strong>DrawStudio <em>Pro</em></strong>
+          <small>CREATIVE WORKSPACE</small>
+        </div>
+      </a>
 
-    <div class="brand">
-      <div class="brand-logo">
-        <svg viewBox="0 0 40 40" fill="none">
-          <path d="M8 29L27 6L34 12L15 35L8 29Z" fill="white"/>
-          <path d="M8 29L5 37L15 35" fill="#D9CEFF"/>
-          <path d="M24 10L31 16" stroke="#805CEB" stroke-width="2"/>
-        </svg>
-      </div>
-      <div>
-        <div class="brand-title">DRAWSTUDIO<span>.</span></div>
-        <div class="brand-subtitle">DIGITAL ART STUDIO</div>
-      </div>
-    </div>
-
-    <div class="project">
-      <span class="online-dot"></span>
-      <input id="projectName" value="Untitled masterpiece" aria-label="Nom du projet">
-      <span class="project-arrow">⌄</span>
-    </div>
-
-    <div class="header-right">
-      <span class="save-status" id="saveStatus">● Prêt</span>
-      <button class="header-icon" id="undoBtn" title="Annuler">↶</button>
-      <button class="header-icon" id="redoBtn" title="Rétablir">↷</button>
-      <button class="header-icon" id="saveBtn" title="Sauvegarder le projet">▣</button>
-      <button class="export-btn" id="exportBtn">
-        <span>↥</span> Exporter
-      </button>
-    </div>
-
-  </header>
-
-  <!-- MAIN -->
-  <main class="main-layout">
-
-    <!-- LEFT TOOLBAR -->
-    <aside class="tools-sidebar">
-
-      <div class="side-label">TOOLS</div>
-
-      <div class="tool-grid">
-
-        <button class="tool active" data-tool="brush" title="Pinceau">
-          <span>✎</span>
-        </button>
-
-        <button class="tool" data-tool="pencil" title="Crayon">
-          <span>✏</span>
-        </button>
-
-        <button class="tool" data-tool="eraser" title="Gomme">
-          <span>◩</span>
-        </button>
-
-        <button class="tool" data-tool="line" title="Ligne">
-          <span>／</span>
-        </button>
-
-        <button class="tool" data-tool="rect" title="Rectangle">
-          <span>▱</span>
-        </button>
-
-        <button class="tool" data-tool="circle" title="Cercle">
-          <span>◯</span>
-        </button>
-
-        <button class="tool" data-tool="fill" title="Pot de peinture">
-          <span>▧</span>
-        </button>
-
-        <button class="tool" data-tool="eyedropper" title="Pipette">
-          <span>⌖</span>
-        </button>
-
+      <div class="project-area">
+        <div class="project-status">
+          <span class="status-dot"></span>
+          <span>Projet local</span>
+        </div>
+        <input id="projectName" type="text" value="Mon chef-d’œuvre" aria-label="Nom du projet">
       </div>
 
-      <div class="tool-divider"></div>
-
-      <div class="side-label">ACTIONS</div>
-
-      <button class="side-action" id="clearBtn">
-        <span>⌫</span>
-        <small>Effacer</small>
-      </button>
-
-      <button class="side-action" id="whiteBgBtn">
-        <span>◐</span>
-        <small>Fond blanc</small>
-      </button>
-
-      <div class="sidebar-bottom">
-        <div class="help-button" title="Aide">?</div>
+      <div class="top-actions">
+        <button class="top-button" id="undoBtn" title="Annuler (Ctrl+Z)">↶ <span>Annuler</span></button>
+        <button class="top-button" id="redoBtn" title="Rétablir (Ctrl+Y)">↷ <span>Rétablir</span></button>
+        <span class="top-divider"></span>
+        <button class="top-button" id="saveBtn">↓ <span>Exporter</span></button>
+        <button class="primary-button" id="exportBtn">Exporter PNG <span>↗</span></button>
       </div>
+    </header>
 
-    </aside>
+    <main class="workspace">
+      <aside class="tool-rail">
+        <div class="rail-heading">OUTILS</div>
 
-    <!-- EDITOR -->
-    <section class="editor">
+        <button class="tool-button active" data-tool="brush" title="Pinceau (B)">
+          <span>✎</span><small>Pinceau</small>
+        </button>
+        <button class="tool-button" data-tool="pencil" title="Crayon (P)">
+          <span>／</span><small>Crayon</small>
+        </button>
+        <button class="tool-button" data-tool="eraser" title="Gomme (E)">
+          <span>◩</span><small>Gomme</small>
+        </button>
 
-      <div class="editor-top">
+        <div class="rail-separator"></div>
 
-        <div class="tool-information">
-          <div class="tool-symbol" id="toolSymbol">✎</div>
-          <div>
-            <div class="muted-label">CURRENT TOOL</div>
-            <strong id="currentTool">Pinceau</strong>
+        <button class="tool-button" data-tool="line" title="Ligne (L)">
+          <span>／</span><small>Ligne</small>
+        </button>
+        <button class="tool-button" data-tool="rect" title="Rectangle (R)">
+          <span>▱</span><small>Rectangle</small>
+        </button>
+        <button class="tool-button" data-tool="ellipse" title="Ellipse (O)">
+          <span>◯</span><small>Ellipse</small>
+        </button>
+
+        <div class="rail-separator"></div>
+
+        <button class="tool-button" data-tool="eyedropper" title="Pipette (I)">
+          <span>⌁</span><small>Pipette</small>
+        </button>
+
+        <div class="rail-bottom">
+          <div class="tool-color" id="currentColorPreview"></div>
+          <small>COULEUR</small>
+        </div>
+      </aside>
+
+      <section class="canvas-section">
+        <div class="canvas-toolbar">
+          <div class="canvas-heading">
+            <span class="live-dot"></span>
+            <strong>Zone de création</strong>
+            <span class="canvas-subtitle">· Illustration</span>
+          </div>
+
+          <div class="canvas-actions">
+            <button id="gridBtn" class="mini-button active" title="Afficher la grille">▦</button>
+            <button id="zoomOut" class="mini-button" title="Dézoomer">−</button>
+            <span id="zoomValue">100%</span>
+            <button id="zoomIn" class="mini-button" title="Zoomer">+</button>
+            <button id="resetZoom" class="mini-button" title="Réinitialiser le zoom">⤢</button>
           </div>
         </div>
 
-        <div class="editor-controls">
-
-          <div class="control">
-            <label for="brushSize">SIZE</label>
-            <input id="brushSize" type="range" min="1" max="100" value="8">
-            <span id="sizeValue">8 px</span>
-          </div>
-
-          <div class="control">
-            <label for="opacity">OPACITY</label>
-            <input id="opacity" type="range" min="1" max="100" value="100">
-            <span id="opacityValue">100%</span>
-          </div>
-
-          <div class="control">
-            <label for="brushStyle">BRUSH</label>
-            <select id="brushStyle">
-              <option value="round">Soft</option>
-              <option value="square">Hard</option>
-            </select>
-          </div>
-
-        </div>
-
-      </div>
-
-      <div class="canvas-workspace" id="canvasArea">
-
-        <div class="canvas-wrapper" id="canvasWrapper">
-          <canvas id="displayCanvas" width="1200" height="800"></canvas>
-        </div>
-
-        <div class="canvas-footer">
-          <span><i class="live-indicator"></i> CANVAS ACTIVE</span>
-          <span>1200 × 800 PX</span>
-        </div>
-
-      </div>
-
-      <div class="editor-bottom">
-
-        <div class="keyboard-shortcuts">
-          <span><kbd>CTRL</kbd> + <kbd>Z</kbd> Undo</span>
-          <span><kbd>CTRL</kbd> + <kbd>S</kbd> Save</span>
-        </div>
-
-        <div class="zoom-controls">
-          <button id="zoomOut">−</button>
-          <span id="zoomValue">100%</span>
-          <button id="zoomIn">+</button>
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- RIGHT INSPECTOR -->
-    <aside class="inspector">
-
-      <!-- COLOR -->
-      <section class="inspector-section">
-
-        <div class="section-header">
-          <div>
-            <div class="muted-label">APPEARANCE</div>
-            <h2>Colors</h2>
-          </div>
-          <span class="section-decoration">✦</span>
-        </div>
-
-        <div class="color-display">
-          <div class="color-preview" id="colorPreview"></div>
-          <div class="color-information">
-            <span>Active color</span>
-            <strong id="hexValue">#171717</strong>
+        <div class="canvas-viewport" id="canvasViewport">
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="drawingCanvas" width="1200" height="800"></canvas>
           </div>
         </div>
 
-        <label class="picker-wrapper">
-          Custom color
-          <input type="color" id="colorPicker" value="#171717">
-        </label>
-
-        <div class="palette-heading">
-          <span>COLOR PALETTE</span>
-          <span>12 COLORS</span>
-        </div>
-
-        <div class="palette">
-          <button style="--c:#171717" data-color="#171717"></button>
-          <button style="--c:#FFFFFF" data-color="#FFFFFF"></button>
-          <button style="--c:#EF4444" data-color="#EF4444"></button>
-          <button style="--c:#F97316" data-color="#F97316"></button>
-          <button style="--c:#FACC15" data-color="#FACC15"></button>
-          <button style="--c:#22C55E" data-color="#22C55E"></button>
-          <button style="--c:#14B8A6" data-color="#14B8A6"></button>
-          <button style="--c:#3B82F6" data-color="#3B82F6"></button>
-          <button style="--c:#6366F1" data-color="#6366F1"></button>
-          <button style="--c:#A855F7" data-color="#A855F7"></button>
-          <button style="--c:#EC4899" data-color="#EC4899"></button>
-          <button style="--c:#9CA3AF" data-color="#9CA3AF"></button>
-        </div>
-
+        <footer class="canvas-footer">
+          <div><span class="footer-indicator"></span> Espace de travail actif</div>
+          <div>1200 × 800 px <span class="footer-divider">·</span> PNG</div>
+        </footer>
       </section>
 
-      <div class="inspector-divider"></div>
-
-      <!-- SHAPE SETTINGS -->
-      <section class="inspector-section">
-
-        <div class="section-header">
+      <aside class="inspector">
+        <div class="panel-heading">
           <div>
-            <div class="muted-label">CONFIGURATION</div>
-            <h2>Properties</h2>
+            <span class="eyebrow">PERSONNALISATION</span>
+            <h2>Propriétés</h2>
           </div>
-          <span class="section-decoration">⚙</span>
+          <span class="panel-more">•••</span>
         </div>
 
-        <label class="field-label">Shape mode</label>
-
-        <div class="segmented">
-          <button class="shape-mode active" data-shape="stroke">Outline</button>
-          <button class="shape-mode" data-shape="fill">Filled</button>
-        </div>
-
-        <label class="field-label">Canvas background</label>
-        <div class="background-buttons">
-          <button id="backgroundWhite">White</button>
-          <button id="backgroundTransparent">Transparent</button>
-        </div>
-
-      </section>
-
-      <div class="inspector-divider"></div>
-
-      <!-- LAYERS -->
-      <section class="inspector-section layer-section">
-
-        <div class="section-header">
-          <div>
-            <div class="muted-label">ORGANIZATION</div>
-            <h2>Layers</h2>
+        <section class="panel-section">
+          <div class="section-title">
+            <h3>Couleur</h3>
+            <span class="section-icon">◈</span>
           </div>
-          <button class="add-layer" id="addLayerBtn" title="Ajouter un calque">+</button>
+
+          <div class="color-main">
+            <input id="colorPicker" type="color" value="#9065ff" aria-label="Choisir une couleur">
+            <div class="color-details">
+              <strong id="colorHex">#9065FF</strong>
+              <small>Couleur principale</small>
+            </div>
+          </div>
+
+          <div class="palette" id="palette">
+            <button style="--swatch:#9065ff" data-color="#9065ff" class="selected"></button>
+            <button style="--swatch:#ff6584" data-color="#ff6584"></button>
+            <button style="--swatch:#ffad5c" data-color="#ffad5c"></button>
+            <button style="--swatch:#ffe16a" data-color="#ffe16a"></button>
+            <button style="--swatch:#65d6b3" data-color="#65d6b3"></button>
+            <button style="--swatch:#5ba8ff" data-color="#5ba8ff"></button>
+            <button style="--swatch:#ffffff" data-color="#ffffff"></button>
+            <button style="--swatch:#22232b" data-color="#22232b"></button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-title">
+            <h3>Pinceau</h3>
+            <span class="value-chip" id="sizeValue">12 px</span>
+          </div>
+
+          <input id="brushSize" class="range-input" type="range" min="1" max="100" value="12">
+
+          <div class="range-labels"><span>Fin</span><span>Large</span></div>
+
+          <div class="section-title opacity-title">
+            <h3>Opacité</h3>
+            <span class="value-chip" id="opacityValue">100 %</span>
+          </div>
+          <input id="brushOpacity" class="range-input" type="range" min="1" max="100" value="100">
+        </section>
+
+        <section class="panel-section">
+          <div class="section-title">
+            <h3>Fond de toile</h3>
+          </div>
+          <div class="background-options">
+            <button class="background-option selected" data-background="white">
+              <span class="bg-white"></span> Blanc
+            </button>
+            <button class="background-option" data-background="transparent">
+              <span class="bg-transparent"></span> Transparent
+            </button>
+            <button class="background-option" data-background="dark">
+              <span class="bg-dark"></span> Sombre
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section layers-section">
+          <div class="section-title">
+            <h3>Calques</h3>
+            <button id="addLayerBtn" class="add-layer" title="Ajouter un calque">+</button>
+          </div>
+          <div id="layersList" class="layers-list"></div>
+        </section>
+
+        <div class="panel-bottom">
+          <button id="clearBtn" class="clear-button">⌫ <span>Effacer le calque</span></button>
+          <p>DrawStudio Pro <span>v2.0</span></p>
         </div>
+      </aside>
+    </main>
+  </div>
 
-        <div class="layer-list" id="layerList"></div>
-
-        <div class="layer-actions">
-          <button id="renameLayerBtn">Rename</button>
-          <button id="deleteLayerBtn">Delete</button>
-        </div>
-
-      </section>
-
-      <div class="tip-box">
-        <div>✦ &nbsp; CREATIVE NOTE</div>
-        <p>Every masterpiece starts with a single stroke. Create without limits.</p>
-      </div>
-
-      <div class="inspector-footer">
-        <div class="footer-logo">D</div>
-        <div>
-          <strong>DrawStudio Ultimate</strong>
-          <span>Creative workspace</span>
-        </div>
-        <span class="footer-star">✦</span>
-      </div>
-
-    </aside>
-
-  </main>
-
-</div>
-
-<div class="toast" id="toast" role="status"></div>
-
-<script src="script.js"></script>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
 </body>
 </html>
