@@ -2,7 +2,6 @@
 :root {
   --bg: #101116;
   --panel: #171820;
-  --panel-light: #1d1f29;
   --surface: #242632;
   --border: rgba(255,255,255,.075);
   --text: #f4f2fa;
@@ -46,8 +45,6 @@ button {
   gap: 12px;
 }
 
-/* BARRE DU HAUT */
-
 .topbar {
   height: 72px;
   flex-shrink: 0;
@@ -66,9 +63,9 @@ button {
   display: flex;
   align-items: center;
   gap: 11px;
-  text-decoration: none;
-  color: var(--text);
   min-width: 215px;
+  color: var(--text);
+  text-decoration: none;
 }
 
 .brand-icon {
@@ -98,7 +95,6 @@ button {
 
 .brand-copy strong {
   font: 700 17px var(--display);
-  letter-spacing: -.5px;
 }
 
 .brand-copy em {
@@ -115,20 +111,21 @@ button {
 .project-area {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 7px 13px;
+  gap: 12px;
+  padding: 10px 13px;
   border: 1px solid var(--border);
   border-radius: 11px;
   background: rgba(255,255,255,.025);
 }
 
-.project-status {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 11px;
-  white-space: nowrap;
+.project-area input {
+  width: 160px;
+  color: var(--text);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .status-dot, .live-dot, .footer-indicator {
@@ -137,16 +134,6 @@ button {
   border-radius: 50%;
   background: #64d9a6;
   box-shadow: 0 0 10px rgba(100,217,166,.4);
-}
-
-.project-area input {
-  width: 145px;
-  color: var(--text);
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .top-actions {
@@ -169,7 +156,6 @@ button {
 .top-button:hover {
   background: var(--surface);
   color: white;
-  border-color: rgba(255,255,255,.16);
 }
 
 .top-button span {
@@ -197,8 +183,6 @@ button {
   filter: brightness(1.13);
 }
 
-/* ORGANISATION PRINCIPALE */
-
 .workspace {
   min-height: 0;
   flex: 1;
@@ -213,8 +197,6 @@ button {
   background: var(--panel);
   min-height: 0;
 }
-
-/* BARRE D'OUTILS */
 
 .tool-rail {
   display: flex;
@@ -265,7 +247,6 @@ button {
   color: #c9b8ff;
   background: rgba(144,101,255,.15);
   border-color: rgba(144,101,255,.25);
-  box-shadow: inset 0 0 14px rgba(144,101,255,.045);
 }
 
 .rail-separator {
@@ -292,18 +273,13 @@ button {
   border-radius: 9px;
   background: #9065ff;
   border: 3px solid #30313d;
-  box-shadow: 0 0 14px rgba(144,101,255,.22);
 }
-
-/* ESPACE CANVAS */
 
 .canvas-section {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at center, rgba(55,52,75,.12), transparent 65%),
-    #171820;
+  background: #171820;
 }
 
 .canvas-toolbar {
@@ -321,10 +297,6 @@ button {
   align-items: center;
   gap: 10px;
   font-size: 12px;
-}
-
-.canvas-heading strong {
-  font-weight: 700;
 }
 
 .canvas-subtitle {
@@ -377,7 +349,6 @@ button {
   background: white;
   box-shadow: 0 22px 65px rgba(0,0,0,.43), 0 0 0 1px rgba(255,255,255,.13);
   overflow: hidden;
-  transition: width .2s ease;
 }
 
 .canvas-stage.grid-on {
@@ -437,8 +408,6 @@ button {
   margin: 0 5px;
   color: #555665;
 }
-
-/* PANNEAU DROIT */
 
 .inspector {
   display: flex;
@@ -554,7 +523,6 @@ button {
   border-radius: 7px;
   border: 2px solid transparent;
   background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.1);
   transition: .18s;
 }
 
@@ -616,7 +584,8 @@ button {
   transition: .2s;
 }
 
-.background-option:hover, .background-option.selected {
+.background-option:hover,
+.background-option.selected {
   border-color: rgba(144,101,255,.55);
   color: #d1c3ff;
   background: rgba(144,101,255,.09);
@@ -629,12 +598,19 @@ button {
   border: 1px solid rgba(255,255,255,.15);
 }
 
-.bg-white { background: white; }
-.bg-dark { background: #292a35; }
+.bg-white {
+  background: white;
+}
+
+.bg-dark {
+  background: #292a35;
+}
 
 .bg-transparent {
   background-color: white;
-  background-image: linear-gradient(45deg,#bcbcc5 25%,transparent 25%,transparent 75%,#bcbcc5 75%),linear-gradient(45deg,#bcbcc5 25%,transparent 25%,transparent 75%,#bcbcc5 75%);
+  background-image:
+    linear-gradient(45deg,#bcbcc5 25%,transparent 25%,transparent 75%,#bcbcc5 75%),
+    linear-gradient(45deg,#bcbcc5 25%,transparent 25%,transparent 75%,#bcbcc5 75%);
   background-size: 10px 10px;
   background-position: 0 0,5px 5px;
 }
@@ -647,7 +623,6 @@ button {
   background: rgba(144,101,255,.13);
   color: #cbbaff;
   font-size: 19px;
-  line-height: 1;
 }
 
 .layers-list {
@@ -665,7 +640,6 @@ button {
   border: 1px solid var(--border);
   border-radius: 9px;
   background: rgba(255,255,255,.025);
-  transition: .2s;
 }
 
 .layer-item.active {
@@ -692,7 +666,9 @@ button {
   flex-shrink: 0;
   border-radius: 5px;
   background-color: white;
-  background-image: linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%),linear-gradient(45deg,#ddd 25%,white 25%,white 75%,#ddd 75%);
+  background-image:
+    linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%),
+    linear-gradient(45deg,#ddd 25%,white 25%,white 75%,#ddd 75%);
   background-size: 8px 8px;
   background-position: 0 0,4px 4px;
   overflow: hidden;
@@ -748,8 +724,6 @@ button {
   color: #a28ae8;
 }
 
-/* NOTIFICATION */
-
 .toast {
   position: fixed;
   bottom: 25px;
@@ -773,8 +747,6 @@ button {
   transform: translate(-50%,0);
 }
 
-/* RESPONSIVE */
-
 @media (max-width: 1050px) {
   .workspace {
     grid-template-columns: 72px minmax(0,1fr) 245px;
@@ -782,10 +754,6 @@ button {
 
   .brand {
     min-width: auto;
-  }
-
-  .project-status {
-    display: none;
   }
 
   .top-button span {
@@ -879,10 +847,6 @@ button {
   .inspector {
     order: 3;
     overflow: visible;
-  }
-
-  .layers-section {
-    min-height: 100px;
   }
 }
 
