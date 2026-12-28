@@ -2,7 +2,7 @@
 "use strict";
 
 // =============================================
-// DRAWSTUDIO PRO — SCRIPT COMPLET CORRIGÉ
+// DRAWSTUDIO PRO V3 — MOTEUR DE DESSIN
 // =============================================
 
 const canvas = document.getElementById("drawingCanvas");
@@ -27,6 +27,10 @@ const redoBtn = document.getElementById("redoBtn");
 const WIDTH = canvas.width;
 const HEIGHT = canvas.height;
 
+// =============================================
+// ÉTAT DE L'APPLICATION
+// =============================================
+
 let currentTool = "brush";
 let currentColor = "#9065ff";
 let currentSize = 12;
@@ -37,13 +41,14 @@ let zoom = 100;
 let showGrid = true;
 
 let layers = [];
-let activeLayerId = 1;
+let activeLayerId = null;
 let nextLayerId = 1;
 
 let isDrawing = false;
 let startPoint = null;
 let lastPoint = null;
-let savedLayerImage = null;
+let originalImage = null;
+let pointerId = null;
 
 let undoStack = [];
 let redoStack = [];
@@ -64,7 +69,7 @@ function createLayer(name, id = null) {
     willReadFrequently: true
   });
 
-  const layerId = id ?? nextLayerId++;
+  const layerId = id === null ? nextLayerId++ : id;
 
   nextLayerId = Math.max(nextLayerId, layerId + 1);
 
@@ -79,6 +84,21 @@ function createLayer(name, id = null) {
 
 function getActiveLayer() {
   return layers.find(layer => layer.id === activeLayerId) || null;
+}
+
+// =============================================
+// NOTIFICATIONS
+// =============================================
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2300);
 }
 
 // =============================================
@@ -99,27 +119,29 @@ function initialize() {
   updateComposite();
 
   saveHistory();
-}
 
-initialize();
-
-// =============================================
-// NOTIFICATIONS
-// =============================================
-
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2300);
+  console.log("DrawStudio Pro V3 initialisé.");
 }
 
 // =============================================
-// SÉLECTION DES OUTILS
+// AFFICHAGE DES CALQUES
+// =============================================
+
+// Le canvas principal est uniquement un affichage.
+// Chaque calque possède son propre canvas indépendant.
+
+function updateComposite() {
+  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+  for (const layer of layers) {
+    if (layer.visible) {
+      ctx.drawImage(layer.canvas, 0, 0);
+    }
+  }
+}
+
+// =============================================
+// OUTILS
 // =============================================
 
 document.querySelectorAll(".tool-button").forEach(button => {
@@ -157,7 +179,6 @@ function selectTool(tool) {
 
 function updateColorInterface() {
   colorPicker.value = currentColor;
-
   colorHex.textContent = currentColor.toUpperCase();
 
   currentColorPreview.style.background = currentColor;
@@ -234,7 +255,7 @@ document.querySelectorAll(".background-option").forEach(button => {
 });
 
 // =============================================
-// COORDONNÉES DU DESSIN
+// COORDONNÉES
 // =============================================
 
 function getPointerPosition(event) {
@@ -254,20 +275,6 @@ function clampPoint(point) {
 }
 
 // =============================================
-// MISE À JOUR DU CANVAS PRINCIPAL
-// =============================================
-
-function updateComposite() {
-  ctx.clearRect(0, 0, WIDTH, HEIGHT);
-
-  layers.forEach(layer => {
-    if (layer.visible) {
-      ctx.drawImage(layer.canvas, 0, 0);
-    }
-  });
-}
-
-// =============================================
 // CONFIGURATION DU PINCEAU
 // =============================================
 
@@ -275,7 +282,6 @@ function configureBrush(context) {
   context.lineWidth = currentSize;
   context.lineCap = "round";
   context.lineJoin = "round";
-
   context.globalAlpha = currentOpacity / 100;
 
   if (currentTool === "eraser") {
@@ -288,166 +294,7 @@ function configureBrush(context) {
 }
 
 // =============================================
-// DÉBUT DU DESSIN
-// =============================================
-
-canvas.addEventListener("pointerdown", event => {
-  if (event.button !== 0 && event.pointerType === "mouse") {
-    return;
-  }
-
-  if (currentTool === "eyedropper") {
-    const point = clampPoint(getPointerPosition(event));
-    pickColor(point);
-    return;
-  }
-
-  const layer = getActiveLayer();
-
-  if (!layer) {
-    showToast("Aucun calque sélectionné");
-    return;
-  }
-
-  // CORRECTION : réactivation automatique
-  // si le calque sélectionné était masqué.
-
-  if (!layer.visible) {
-    layer.visible = true;
-    renderLayers();
-    showToast("Calque réactivé");
-  }
-
-  const point = clampPoint(getPointerPosition(event));
-
-  isDrawing = true;
-  startPoint = point;
-  lastPoint = point;
-
-  savedLayerImage = layer.ctx.getImageData(
-    0,
-    0,
-    WIDTH,
-    HEIGHT
-  );
-
-  canvas.setPointerCapture(event.pointerId);
-
-  if (
-    currentTool === "brush" ||
-    currentTool === "pencil" ||
-    currentTool === "eraser"
-  ) {
-    drawDot(layer.ctx, point);
-  }
-
-  updateComposite();
-});
-
-// =============================================
-// DESSIN EN TEMPS RÉEL
-// =============================================
-
-canvas.addEventListener("pointermove", event => {
-  if (!isDrawing) return;
-
-  const layer = getActiveLayer();
-
-  if (!layer) return;
-
-  const point = clampPoint(getPointerPosition(event));
-
-  if (
-    currentTool === "brush" ||
-    currentTool === "pencil" ||
-    currentTool === "eraser"
-  ) {
-    drawFreehand(layer.ctx, lastPoint, point);
-    lastPoint = point;
-  } else {
-    previewShape(layer, point);
-  }
-
-  // Affichage immédiat du dessin.
-  updateComposite();
-});
-
-// =============================================
-// FIN DU DESSIN
-// =============================================
-
-function finishDrawing(event) {
-  if (!isDrawing) return;
-
-  const layer = getActiveLayer();
-
-  if (layer && startPoint && savedLayerImage) {
-    const point = clampPoint(getPointerPosition(event));
-
-    if (
-      currentTool === "line" ||
-      currentTool === "rect" ||
-      currentTool === "ellipse"
-    ) {
-      layer.ctx.putImageData(savedLayerImage, 0, 0);
-
-      drawShape(
-        layer.ctx,
-        startPoint,
-        point
-      );
-    }
-
-    updateComposite();
-
-    saveHistory();
-    renderLayers();
-  }
-
-  isDrawing = false;
-  startPoint = null;
-  lastPoint = null;
-  savedLayerImage = null;
-}
-
-canvas.addEventListener("pointerup", finishDrawing);
-
-canvas.addEventListener("pointercancel", () => {
-  if (!isDrawing) return;
-
-  const layer = getActiveLayer();
-
-  if (layer && savedLayerImage) {
-    layer.ctx.putImageData(savedLayerImage, 0, 0);
-  }
-
-  isDrawing = false;
-  startPoint = null;
-  lastPoint = null;
-  savedLayerImage = null;
-
-  updateComposite();
-});
-
-canvas.addEventListener("lostpointercapture", () => {
-  if (isDrawing) {
-    const layer = getActiveLayer();
-
-    if (layer && savedLayerImage) {
-      layer.ctx.putImageData(savedLayerImage, 0, 0);
-    }
-
-    isDrawing = false;
-    startPoint = null;
-    lastPoint = null;
-    savedLayerImage = null;
-
-    updateComposite();
-  }
-});
-
-// =============================================
-// PINCEAU ET CRAYON
+// DESSIN D'UN POINT
 // =============================================
 
 function drawDot(context, point) {
@@ -465,29 +312,34 @@ function drawDot(context, point) {
 
   context.fill();
 
-  context.globalAlpha = 1;
-  context.globalCompositeOperation = "source-over";
+  resetContext(context);
 }
+
+// =============================================
+// DESSIN LIBRE
+// =============================================
 
 function drawFreehand(context, from, to) {
   configureBrush(context);
 
   context.beginPath();
-
   context.moveTo(from.x, from.y);
   context.lineTo(to.x, to.y);
-
   context.stroke();
 
+  resetContext(context);
+}
+
+function resetContext(context) {
   context.globalAlpha = 1;
   context.globalCompositeOperation = "source-over";
 }
 
 // =============================================
-// FORMES GÉOMÉTRIQUES
+// FORMES
 // =============================================
 
-function drawShape(context, start, end) {
+function drawShape(context, tool, start, end) {
   context.save();
 
   context.globalAlpha = currentOpacity / 100;
@@ -501,12 +353,12 @@ function drawShape(context, start, end) {
 
   context.beginPath();
 
-  if (currentTool === "line") {
+  if (tool === "line") {
     context.moveTo(start.x, start.y);
     context.lineTo(end.x, end.y);
   }
 
-  if (currentTool === "rect") {
+  if (tool === "rect") {
     context.rect(
       start.x,
       start.y,
@@ -515,7 +367,7 @@ function drawShape(context, start, end) {
     );
   }
 
-  if (currentTool === "ellipse") {
+  if (tool === "ellipse") {
     context.ellipse(
       start.x + width / 2,
       start.y + height / 2,
@@ -531,38 +383,202 @@ function drawShape(context, start, end) {
   context.restore();
 }
 
-function previewShape(layer, point) {
-  layer.ctx.putImageData(savedLayerImage, 0, 0);
+// =============================================
+// DÉBUT DU DESSIN
+// =============================================
+
+canvas.addEventListener("pointerdown", event => {
+  if (event.button !== 0 && event.pointerType === "mouse") {
+    return;
+  }
+
+  if (isDrawing) return;
+
+  const point = clampPoint(getPointerPosition(event));
+
+  if (currentTool === "eyedropper") {
+    pickColor(point);
+    return;
+  }
+
+  const layer = getActiveLayer();
+
+  if (!layer) {
+    showToast("Aucun calque disponible");
+    return;
+  }
+
+  // Si le calque est masqué, on le réactive.
+  if (!layer.visible) {
+    layer.visible = true;
+    renderLayers();
+    showToast("Calque réactivé");
+  }
+
+  isDrawing = true;
+  pointerId = event.pointerId;
+
+  startPoint = point;
+  lastPoint = point;
+
+  // Sauvegarde de l'état initial du calque.
+  originalImage = layer.ctx.getImageData(
+    0,
+    0,
+    WIDTH,
+    HEIGHT
+  );
+
+  canvas.setPointerCapture(event.pointerId);
+
+  if (
+    currentTool === "brush" ||
+    currentTool === "pencil" ||
+    currentTool === "eraser"
+  ) {
+    drawDot(layer.ctx, point);
+    updateComposite();
+  }
+});
+
+// =============================================
+// DÉPLACEMENT DU PINCEAU
+// =============================================
+
+canvas.addEventListener("pointermove", event => {
+  if (!isDrawing || event.pointerId !== pointerId) {
+    return;
+  }
+
+  const layer = getActiveLayer();
+
+  if (!layer) return;
+
+  const point = clampPoint(getPointerPosition(event));
+
+  if (
+    currentTool === "brush" ||
+    currentTool === "pencil" ||
+    currentTool === "eraser"
+  ) {
+    drawFreehand(
+      layer.ctx,
+      lastPoint,
+      point
+    );
+
+    lastPoint = point;
+
+    updateComposite();
+    return;
+  }
+
+  // Prévisualisation des formes sur le canvas d'affichage.
+  // Le calque original reste intact jusqu'au relâchement.
+
+  updateComposite();
 
   drawShape(
-    layer.ctx,
+    ctx,
+    currentTool,
     startPoint,
     point
   );
+});
+
+// =============================================
+// FIN DU DESSIN
+// =============================================
+
+function finishDrawing(event) {
+  if (!isDrawing) return;
+
+  if (event && event.pointerId !== pointerId) {
+    return;
+  }
+
+  const layer = getActiveLayer();
+
+  if (layer) {
+    const point = event
+      ? clampPoint(getPointerPosition(event))
+      : lastPoint;
+
+    if (
+      currentTool === "line" ||
+      currentTool === "rect" ||
+      currentTool === "ellipse"
+    ) {
+      drawShape(
+        layer.ctx,
+        currentTool,
+        startPoint,
+        point
+      );
+    }
+
+    updateComposite();
+
+    saveHistory();
+    renderLayers();
+  }
+
+  isDrawing = false;
+  startPoint = null;
+  lastPoint = null;
+  originalImage = null;
+  pointerId = null;
 }
+
+canvas.addEventListener("pointerup", finishDrawing);
+
+// =============================================
+// ANNULATION D'UN GESTE INTERROMPU
+// =============================================
+
+function cancelDrawing(event) {
+  if (!isDrawing) return;
+
+  if (
+    event &&
+    pointerId !== null &&
+    event.pointerId !== pointerId
+  ) {
+    return;
+  }
+
+  const layer = getActiveLayer();
+
+  if (layer && originalImage) {
+    layer.ctx.putImageData(
+      originalImage,
+      0,
+      0
+    );
+  }
+
+  isDrawing = false;
+  startPoint = null;
+  lastPoint = null;
+  originalImage = null;
+  pointerId = null;
+
+  updateComposite();
+}
+
+canvas.addEventListener("pointercancel", cancelDrawing);
 
 // =============================================
 // PIPETTE
 // =============================================
 
 function pickColor(point) {
-  const composite = document.createElement("canvas");
-
-  composite.width = WIDTH;
-  composite.height = HEIGHT;
-
-  const compositeContext = composite.getContext("2d");
-
-  layers.forEach(layer => {
-    if (layer.visible) {
-      compositeContext.drawImage(layer.canvas, 0, 0);
-    }
-  });
+  updateComposite();
 
   const x = Math.floor(point.x);
   const y = Math.floor(point.y);
 
-  const pixel = compositeContext.getImageData(
+  const pixel = ctx.getImageData(
     x,
     y,
     1,
@@ -579,6 +595,7 @@ function pickColor(point) {
     .join("");
 
   updateColorInterface();
+
   selectTool("brush");
 
   showToast("Couleur récupérée");
@@ -600,6 +617,7 @@ function renderLayers() {
       item.classList.add("active");
     }
 
+    // Bouton de sélection.
     const selectButton = document.createElement("button");
 
     selectButton.className = "layer-select";
@@ -637,6 +655,7 @@ function renderLayers() {
       renderLayers();
     });
 
+    // Bouton de visibilité.
     const eyeButton = document.createElement("button");
 
     eyeButton.className = "layer-eye";
@@ -657,6 +676,7 @@ function renderLayers() {
 
       updateComposite();
       renderLayers();
+      saveHistory();
 
       showToast(
         layer.visible
@@ -683,8 +703,8 @@ document.getElementById("addLayerBtn").addEventListener("click", () => {
   layers.push(layer);
   activeLayerId = layer.id;
 
-  saveHistory();
   renderLayers();
+  saveHistory();
 
   showToast("Nouveau calque ajouté");
 });
@@ -705,8 +725,9 @@ document.getElementById("clearBtn").addEventListener("click", () => {
     HEIGHT
   );
 
-  saveHistory();
+  updateComposite();
   renderLayers();
+  saveHistory();
 
   showToast("Calque effacé");
 });
@@ -754,13 +775,20 @@ function restoreSnapshot(snapshot) {
 
   activeLayerId = snapshot.activeLayerId;
 
+  nextLayerId = Math.max(
+    1,
+    ...layers.map(layer => layer.id + 1)
+  );
+
   renderLayers();
+  updateComposite();
 }
 
 function saveHistory() {
   undoStack.push(createSnapshot());
 
-  if (undoStack.length > 15) {
+  // Limitation pour éviter une utilisation excessive de mémoire.
+  if (undoStack.length > 12) {
     undoStack.shift();
   }
 
@@ -834,10 +862,17 @@ document.getElementById("resetZoom").addEventListener("click", () => {
   updateZoom();
 });
 
+// =============================================
+// GRILLE
+// =============================================
+
 document.getElementById("gridBtn").addEventListener("click", event => {
   showGrid = !showGrid;
 
-  canvasStage.classList.toggle("grid-on", showGrid);
+  canvasStage.classList.toggle(
+    "grid-on",
+    showGrid
+  );
 
   event.currentTarget.classList.toggle(
     "active",
@@ -857,6 +892,7 @@ function exportPNG() {
 
   const exportContext = exportCanvas.getContext("2d");
 
+  // Fond blanc.
   if (currentBackground === "white") {
     exportContext.fillStyle = "#ffffff";
 
@@ -868,6 +904,7 @@ function exportPNG() {
     );
   }
 
+  // Fond sombre.
   if (currentBackground === "dark") {
     exportContext.fillStyle = "#252630";
 
@@ -878,6 +915,8 @@ function exportPNG() {
       HEIGHT
     );
   }
+
+  // Fond transparent : aucun remplissage.
 
   layers.forEach(layer => {
     if (layer.visible) {
@@ -904,8 +943,8 @@ function exportPNG() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
-    link.download = `${projectName}.png`;
     link.href = url;
+    link.download = `${projectName}.png`;
 
     document.body.appendChild(link);
     link.click();
@@ -920,7 +959,6 @@ function exportPNG() {
 }
 
 document.getElementById("exportBtn").addEventListener("click", exportPNG);
-document.getElementById("saveBtn").addEventListener("click", exportPNG);
 
 // =============================================
 // RACCOURCIS CLAVIER
@@ -982,16 +1020,10 @@ document.addEventListener("keydown", event => {
 });
 
 // =============================================
-// FINALISATION
+// LANCEMENT
 // =============================================
 
 canvasStage.classList.add("grid-on");
 
-renderLayers();
-updateComposite();
-updateHistoryButtons();
-updateColorInterface();
-updateBrushInterface();
-updateZoom();
+initialize();
 
-console.log("DrawStudio Pro est prêt !");
