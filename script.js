@@ -1,16 +1,14 @@
 
 "use strict";
 
-// ==========================================
-// DRAWSTUDIO PRO — MOTEUR DE DESSIN
-// ==========================================
+// =============================================
+// DRAWSTUDIO PRO — SCRIPT COMPLET CORRIGÉ
+// =============================================
 
 const canvas = document.getElementById("drawingCanvas");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
 const canvasStage = document.getElementById("canvasStage");
-const canvasViewport = document.getElementById("canvasViewport");
-
 const colorPicker = document.getElementById("colorPicker");
 const brushSize = document.getElementById("brushSize");
 const brushOpacity = document.getElementById("brushOpacity");
@@ -21,13 +19,13 @@ const opacityValue = document.getElementById("opacityValue");
 
 const currentColorPreview = document.getElementById("currentColorPreview");
 const layersList = document.getElementById("layersList");
-const toast = document.getElementById("toast");
 
+const toast = document.getElementById("toast");
 const undoBtn = document.getElementById("undoBtn");
 const redoBtn = document.getElementById("redoBtn");
 
-const WIDTH = 1200;
-const HEIGHT = 800;
+const WIDTH = canvas.width;
+const HEIGHT = canvas.height;
 
 let currentTool = "brush";
 let currentColor = "#9065ff";
@@ -40,7 +38,7 @@ let showGrid = true;
 
 let layers = [];
 let activeLayerId = 1;
-let nextLayerId = 2;
+let nextLayerId = 1;
 
 let isDrawing = false;
 let startPoint = null;
@@ -52,12 +50,13 @@ let redoStack = [];
 
 let toastTimer = null;
 
-// ==========================================
-// INITIALISATION DES CALQUES
-// ==========================================
+// =============================================
+// CRÉATION DES CALQUES
+// =============================================
 
-function createLayer(name) {
+function createLayer(name, id = null) {
   const layerCanvas = document.createElement("canvas");
+
   layerCanvas.width = WIDTH;
   layerCanvas.height = HEIGHT;
 
@@ -65,8 +64,12 @@ function createLayer(name) {
     willReadFrequently: true
   });
 
+  const layerId = id ?? nextLayerId++;
+
+  nextLayerId = Math.max(nextLayerId, layerId + 1);
+
   return {
-    id: nextLayerId++,
+    id: layerId,
     name,
     canvas: layerCanvas,
     ctx: layerContext,
@@ -75,27 +78,34 @@ function createLayer(name) {
 }
 
 function getActiveLayer() {
-  return layers.find(layer => layer.id === activeLayerId);
+  return layers.find(layer => layer.id === activeLayerId) || null;
 }
+
+// =============================================
+// INITIALISATION
+// =============================================
 
 function initialize() {
   const firstLayer = createLayer("Calque 1");
-  layers.push(firstLayer);
 
-  renderLayers();
+  layers.push(firstLayer);
+  activeLayerId = firstLayer.id;
+
   updateColorInterface();
   updateBrushInterface();
   updateZoom();
 
+  renderLayers();
+  updateComposite();
+
   saveHistory();
-  showToast("Bienvenue dans DrawStudio Pro !");
 }
 
 initialize();
 
-// ==========================================
+// =============================================
 // NOTIFICATIONS
-// ==========================================
+// =============================================
 
 function showToast(message) {
   toast.textContent = message;
@@ -108,9 +118,9 @@ function showToast(message) {
   }, 2300);
 }
 
-// ==========================================
-// OUTILS DE DESSIN
-// ==========================================
+// =============================================
+// SÉLECTION DES OUTILS
+// =============================================
 
 document.querySelectorAll(".tool-button").forEach(button => {
   button.addEventListener("click", () => {
@@ -141,13 +151,15 @@ function selectTool(tool) {
   canvas.style.cursor = cursors[tool] || "crosshair";
 }
 
-// ==========================================
+// =============================================
 // COULEURS
-// ==========================================
+// =============================================
 
 function updateColorInterface() {
   colorPicker.value = currentColor;
+
   colorHex.textContent = currentColor.toUpperCase();
+
   currentColorPreview.style.background = currentColor;
 
   document.querySelectorAll(".palette button").forEach(button => {
@@ -170,9 +182,9 @@ document.querySelectorAll(".palette button").forEach(button => {
   });
 });
 
-// ==========================================
+// =============================================
 // TAILLE ET OPACITÉ
-// ==========================================
+// =============================================
 
 function updateBrushInterface() {
   sizeValue.textContent = `${currentSize} px`;
@@ -189,9 +201,9 @@ brushOpacity.addEventListener("input", event => {
   updateBrushInterface();
 });
 
-// ==========================================
+// =============================================
 // FOND DE LA TOILE
-// ==========================================
+// =============================================
 
 document.querySelectorAll(".background-option").forEach(button => {
   button.addEventListener("click", () => {
@@ -221,9 +233,9 @@ document.querySelectorAll(".background-option").forEach(button => {
   });
 });
 
-// ==========================================
-// COORDONNÉES DE LA SOURIS
-// ==========================================
+// =============================================
+// COORDONNÉES DU DESSIN
+// =============================================
 
 function getPointerPosition(event) {
   const rect = canvas.getBoundingClientRect();
@@ -241,14 +253,29 @@ function clampPoint(point) {
   };
 }
 
-// ==========================================
+// =============================================
+// MISE À JOUR DU CANVAS PRINCIPAL
+// =============================================
+
+function updateComposite() {
+  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+  layers.forEach(layer => {
+    if (layer.visible) {
+      ctx.drawImage(layer.canvas, 0, 0);
+    }
+  });
+}
+
+// =============================================
 // CONFIGURATION DU PINCEAU
-// ==========================================
+// =============================================
 
 function configureBrush(context) {
   context.lineWidth = currentSize;
   context.lineCap = "round";
   context.lineJoin = "round";
+
   context.globalAlpha = currentOpacity / 100;
 
   if (currentTool === "eraser") {
@@ -260,33 +287,48 @@ function configureBrush(context) {
   }
 }
 
-// ==========================================
+// =============================================
 // DÉBUT DU DESSIN
-// ==========================================
+// =============================================
 
 canvas.addEventListener("pointerdown", event => {
-  if (event.button !== 0 && event.pointerType === "mouse") return;
-
-  const point = clampPoint(getPointerPosition(event));
+  if (event.button !== 0 && event.pointerType === "mouse") {
+    return;
+  }
 
   if (currentTool === "eyedropper") {
+    const point = clampPoint(getPointerPosition(event));
     pickColor(point);
     return;
   }
 
   const layer = getActiveLayer();
 
-  if (!layer || !layer.visible) {
-    showToast("Ce calque est masqué");
+  if (!layer) {
+    showToast("Aucun calque sélectionné");
     return;
   }
+
+  // CORRECTION : réactivation automatique
+  // si le calque sélectionné était masqué.
+
+  if (!layer.visible) {
+    layer.visible = true;
+    renderLayers();
+    showToast("Calque réactivé");
+  }
+
+  const point = clampPoint(getPointerPosition(event));
 
   isDrawing = true;
   startPoint = point;
   lastPoint = point;
 
   savedLayerImage = layer.ctx.getImageData(
-    0, 0, WIDTH, HEIGHT
+    0,
+    0,
+    WIDTH,
+    HEIGHT
   );
 
   canvas.setPointerCapture(event.pointerId);
@@ -298,19 +340,22 @@ canvas.addEventListener("pointerdown", event => {
   ) {
     drawDot(layer.ctx, point);
   }
+
+  updateComposite();
 });
 
-// ==========================================
-// MOUVEMENT DU DESSIN
-// ==========================================
+// =============================================
+// DESSIN EN TEMPS RÉEL
+// =============================================
 
 canvas.addEventListener("pointermove", event => {
   if (!isDrawing) return;
 
-  const point = clampPoint(getPointerPosition(event));
   const layer = getActiveLayer();
 
   if (!layer) return;
+
+  const point = clampPoint(getPointerPosition(event));
 
   if (
     currentTool === "brush" ||
@@ -322,11 +367,14 @@ canvas.addEventListener("pointermove", event => {
   } else {
     previewShape(layer, point);
   }
+
+  // Affichage immédiat du dessin.
+  updateComposite();
 });
 
-// ==========================================
+// =============================================
 // FIN DU DESSIN
-// ==========================================
+// =============================================
 
 function finishDrawing(event) {
   if (!isDrawing) return;
@@ -342,8 +390,15 @@ function finishDrawing(event) {
       currentTool === "ellipse"
     ) {
       layer.ctx.putImageData(savedLayerImage, 0, 0);
-      drawShape(layer.ctx, startPoint, point);
+
+      drawShape(
+        layer.ctx,
+        startPoint,
+        point
+      );
     }
+
+    updateComposite();
 
     saveHistory();
     renderLayers();
@@ -356,24 +411,50 @@ function finishDrawing(event) {
 }
 
 canvas.addEventListener("pointerup", finishDrawing);
-canvas.addEventListener("pointercancel", finishDrawing);
+
+canvas.addEventListener("pointercancel", () => {
+  if (!isDrawing) return;
+
+  const layer = getActiveLayer();
+
+  if (layer && savedLayerImage) {
+    layer.ctx.putImageData(savedLayerImage, 0, 0);
+  }
+
+  isDrawing = false;
+  startPoint = null;
+  lastPoint = null;
+  savedLayerImage = null;
+
+  updateComposite();
+});
+
 canvas.addEventListener("lostpointercapture", () => {
   if (isDrawing) {
+    const layer = getActiveLayer();
+
+    if (layer && savedLayerImage) {
+      layer.ctx.putImageData(savedLayerImage, 0, 0);
+    }
+
     isDrawing = false;
     startPoint = null;
     lastPoint = null;
     savedLayerImage = null;
+
+    updateComposite();
   }
 });
 
-// ==========================================
-// DESSIN LIBRE
-// ==========================================
+// =============================================
+// PINCEAU ET CRAYON
+// =============================================
 
 function drawDot(context, point) {
   configureBrush(context);
 
   context.beginPath();
+
   context.arc(
     point.x,
     point.y,
@@ -382,12 +463,7 @@ function drawDot(context, point) {
     Math.PI * 2
   );
 
-  if (currentTool === "eraser") {
-    context.fill();
-  } else {
-    context.fillStyle = currentColor;
-    context.fill();
-  }
+  context.fill();
 
   context.globalAlpha = 1;
   context.globalCompositeOperation = "source-over";
@@ -397,17 +473,19 @@ function drawFreehand(context, from, to) {
   configureBrush(context);
 
   context.beginPath();
+
   context.moveTo(from.x, from.y);
   context.lineTo(to.x, to.y);
+
   context.stroke();
 
   context.globalAlpha = 1;
   context.globalCompositeOperation = "source-over";
 }
 
-// ==========================================
+// =============================================
 // FORMES GÉOMÉTRIQUES
-// ==========================================
+// =============================================
 
 function drawShape(context, start, end) {
   context.save();
@@ -429,7 +507,12 @@ function drawShape(context, start, end) {
   }
 
   if (currentTool === "rect") {
-    context.rect(start.x, start.y, width, height);
+    context.rect(
+      start.x,
+      start.y,
+      width,
+      height
+    );
   }
 
   if (currentTool === "ellipse") {
@@ -450,15 +533,21 @@ function drawShape(context, start, end) {
 
 function previewShape(layer, point) {
   layer.ctx.putImageData(savedLayerImage, 0, 0);
-  drawShape(layer.ctx, startPoint, point);
+
+  drawShape(
+    layer.ctx,
+    startPoint,
+    point
+  );
 }
 
-// ==========================================
+// =============================================
 // PIPETTE
-// ==========================================
+// =============================================
 
 function pickColor(point) {
   const composite = document.createElement("canvas");
+
   composite.width = WIDTH;
   composite.height = HEIGHT;
 
@@ -470,9 +559,12 @@ function pickColor(point) {
     }
   });
 
+  const x = Math.floor(point.x);
+  const y = Math.floor(point.y);
+
   const pixel = compositeContext.getImageData(
-    Math.floor(point.x),
-    Math.floor(point.y),
+    x,
+    y,
     1,
     1
   ).data;
@@ -488,18 +580,20 @@ function pickColor(point) {
 
   updateColorInterface();
   selectTool("brush");
+
   showToast("Couleur récupérée");
 }
 
-// ==========================================
-// CALQUES
-// ==========================================
+// =============================================
+// AFFICHAGE DES CALQUES
+// =============================================
 
 function renderLayers() {
   layersList.innerHTML = "";
 
   [...layers].reverse().forEach(layer => {
     const item = document.createElement("div");
+
     item.className = "layer-item";
 
     if (layer.id === activeLayerId) {
@@ -507,17 +601,21 @@ function renderLayers() {
     }
 
     const selectButton = document.createElement("button");
+
     selectButton.className = "layer-select";
     selectButton.type = "button";
 
     const thumbnail = document.createElement("span");
+
     thumbnail.className = "layer-thumb";
 
     const thumbnailCanvas = document.createElement("canvas");
+
     thumbnailCanvas.width = 54;
     thumbnailCanvas.height = 54;
 
     const thumbnailContext = thumbnailCanvas.getContext("2d");
+
     thumbnailContext.drawImage(
       layer.canvas,
       0,
@@ -529,6 +627,7 @@ function renderLayers() {
     thumbnail.appendChild(thumbnailCanvas);
 
     const name = document.createElement("span");
+
     name.textContent = layer.name;
 
     selectButton.append(thumbnail, name);
@@ -539,9 +638,12 @@ function renderLayers() {
     });
 
     const eyeButton = document.createElement("button");
+
     eyeButton.className = "layer-eye";
     eyeButton.type = "button";
+
     eyeButton.textContent = layer.visible ? "◉" : "○";
+
     eyeButton.title = layer.visible
       ? "Masquer le calque"
       : "Afficher le calque";
@@ -552,49 +654,56 @@ function renderLayers() {
 
     eyeButton.addEventListener("click", () => {
       layer.visible = !layer.visible;
+
+      updateComposite();
       renderLayers();
+
       showToast(
-        layer.visible ? "Calque affiché" : "Calque masqué"
+        layer.visible
+          ? "Calque affiché"
+          : "Calque masqué"
       );
     });
 
     item.append(selectButton, eyeButton);
+
     layersList.appendChild(item);
   });
 
   updateComposite();
 }
 
-function updateComposite() {
-  ctx.clearRect(0, 0, WIDTH, HEIGHT);
-
-  layers.forEach(layer => {
-    if (layer.visible) {
-      ctx.drawImage(layer.canvas, 0, 0);
-    }
-  });
-}
+// =============================================
+// AJOUTER UN CALQUE
+// =============================================
 
 document.getElementById("addLayerBtn").addEventListener("click", () => {
   const layer = createLayer(`Calque ${nextLayerId}`);
+
   layers.push(layer);
   activeLayerId = layer.id;
 
   saveHistory();
   renderLayers();
+
   showToast("Nouveau calque ajouté");
 });
 
-// ==========================================
+// =============================================
 // EFFACER LE CALQUE ACTIF
-// ==========================================
+// =============================================
 
 document.getElementById("clearBtn").addEventListener("click", () => {
   const layer = getActiveLayer();
 
   if (!layer) return;
 
-  layer.ctx.clearRect(0, 0, WIDTH, HEIGHT);
+  layer.ctx.clearRect(
+    0,
+    0,
+    WIDTH,
+    HEIGHT
+  );
 
   saveHistory();
   renderLayers();
@@ -602,39 +711,48 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   showToast("Calque effacé");
 });
 
-// ==========================================
-// HISTORIQUE ANNULER / RÉTABLIR
-// ==========================================
+// =============================================
+// HISTORIQUE
+// =============================================
 
 function createSnapshot() {
   return {
     activeLayerId,
+
     layers: layers.map(layer => ({
       id: layer.id,
       name: layer.name,
       visible: layer.visible,
-      image: layer.ctx.getImageData(0, 0, WIDTH, HEIGHT)
+
+      image: layer.ctx.getImageData(
+        0,
+        0,
+        WIDTH,
+        HEIGHT
+      )
     }))
   };
 }
 
 function restoreSnapshot(snapshot) {
   layers = snapshot.layers.map(saved => {
-    const layer = createLayer(saved.name);
+    const layer = createLayer(
+      saved.name,
+      saved.id
+    );
 
-    layer.id = saved.id;
     layer.visible = saved.visible;
-    layer.ctx.putImageData(saved.image, 0, 0);
+
+    layer.ctx.putImageData(
+      saved.image,
+      0,
+      0
+    );
 
     return layer;
   });
 
   activeLayerId = snapshot.activeLayerId;
-
-  nextLayerId = Math.max(
-    1,
-    ...layers.map(layer => layer.id + 1)
-  );
 
   renderLayers();
 }
@@ -647,6 +765,7 @@ function saveHistory() {
   }
 
   redoStack = [];
+
   updateHistoryButtons();
 }
 
@@ -660,6 +779,7 @@ function undo() {
   );
 
   updateHistoryButtons();
+
   showToast("Action annulée");
 }
 
@@ -667,11 +787,13 @@ function redo() {
   if (redoStack.length === 0) return;
 
   const snapshot = redoStack.pop();
+
   undoStack.push(snapshot);
 
   restoreSnapshot(snapshot);
 
   updateHistoryButtons();
+
   showToast("Action rétablie");
 }
 
@@ -686,13 +808,15 @@ function updateHistoryButtons() {
 undoBtn.addEventListener("click", undo);
 redoBtn.addEventListener("click", redo);
 
-// ==========================================
+// =============================================
 // ZOOM
-// ==========================================
+// =============================================
 
 function updateZoom() {
   canvasStage.style.width = `${zoom}%`;
-  document.getElementById("zoomValue").textContent = `${zoom}%`;
+
+  document.getElementById("zoomValue").textContent =
+    `${zoom}%`;
 }
 
 document.getElementById("zoomIn").addEventListener("click", () => {
@@ -714,15 +838,20 @@ document.getElementById("gridBtn").addEventListener("click", event => {
   showGrid = !showGrid;
 
   canvasStage.classList.toggle("grid-on", showGrid);
-  event.currentTarget.classList.toggle("active", showGrid);
+
+  event.currentTarget.classList.toggle(
+    "active",
+    showGrid
+  );
 });
 
-// ==========================================
+// =============================================
 // EXPORT PNG
-// ==========================================
+// =============================================
 
 function exportPNG() {
   const exportCanvas = document.createElement("canvas");
+
   exportCanvas.width = WIDTH;
   exportCanvas.height = HEIGHT;
 
@@ -730,38 +859,72 @@ function exportPNG() {
 
   if (currentBackground === "white") {
     exportContext.fillStyle = "#ffffff";
-    exportContext.fillRect(0, 0, WIDTH, HEIGHT);
+
+    exportContext.fillRect(
+      0,
+      0,
+      WIDTH,
+      HEIGHT
+    );
   }
 
   if (currentBackground === "dark") {
     exportContext.fillStyle = "#252630";
-    exportContext.fillRect(0, 0, WIDTH, HEIGHT);
+
+    exportContext.fillRect(
+      0,
+      0,
+      WIDTH,
+      HEIGHT
+    );
   }
 
   layers.forEach(layer => {
     if (layer.visible) {
-      exportContext.drawImage(layer.canvas, 0, 0);
+      exportContext.drawImage(
+        layer.canvas,
+        0,
+        0
+      );
     }
   });
 
-  const link = document.createElement("a");
-  const projectName = document.getElementById("projectName").value
+  const projectName = document
+    .getElementById("projectName")
+    .value
     .trim()
     .replace(/[\\/:*?"<>|]/g, "-") || "dessin";
 
-  link.download = `${projectName}.png`;
-  link.href = exportCanvas.toDataURL("image/png");
-  link.click();
+  exportCanvas.toBlob(blob => {
+    if (!blob) {
+      showToast("Erreur pendant l'exportation");
+      return;
+    }
 
-  showToast("Image PNG exportée !");
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.download = `${projectName}.png`;
+    link.href = url;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1000);
+
+    showToast("Image PNG exportée !");
+  }, "image/png");
 }
 
 document.getElementById("exportBtn").addEventListener("click", exportPNG);
 document.getElementById("saveBtn").addEventListener("click", exportPNG);
 
-// ==========================================
+// =============================================
 // RACCOURCIS CLAVIER
-// ==========================================
+// =============================================
 
 document.addEventListener("keydown", event => {
   const target = event.target;
@@ -770,10 +933,13 @@ document.addEventListener("keydown", event => {
     target instanceof HTMLInputElement ||
     target instanceof HTMLTextAreaElement
   ) {
-    if (event.key !== "Escape") return;
+    return;
   }
 
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    event.key.toLowerCase() === "z"
+  ) {
     event.preventDefault();
 
     if (event.shiftKey) {
@@ -794,7 +960,9 @@ document.addEventListener("keydown", event => {
     return;
   }
 
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return;
+  }
 
   const shortcuts = {
     b: "brush",
@@ -813,10 +981,17 @@ document.addEventListener("keydown", event => {
   }
 });
 
-// ==========================================
-// INITIALISATION VISUELLE
-// ==========================================
+// =============================================
+// FINALISATION
+// =============================================
 
 canvasStage.classList.add("grid-on");
+
 renderLayers();
+updateComposite();
 updateHistoryButtons();
+updateColorInterface();
+updateBrushInterface();
+updateZoom();
+
+console.log("DrawStudio Pro est prêt !");
